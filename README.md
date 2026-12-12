@@ -1,89 +1,189 @@
-# EmbeddedOS Website (GitHub Pages)
+# EmbeddedOS Developer Portal (`embeddedos-org.github.io`)
 
-[![CI](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/codeql.yml/badge.svg)](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/codeql.yml)
 [![Scorecard](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/scorecard.yml/badge.svg)](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/scorecard.yml)
 [![Deploy](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-The **EmbeddedOS developer portal** — a static site served via GitHub Pages.
-This is the public entry point to the EmbeddedOS (EoS) ecosystem: static HTML,
-CSS, and vanilla JavaScript, no build step required. Package name:
-`embeddedos-website`.
+Source for the EmbeddedOS (EoS) developer portal at
+<https://embeddedos-org.github.io/>. It is a static site: hand-written HTML,
+one stylesheet and vanilla JavaScript. No framework and no build step are
+needed to serve it. The npm package name is `embeddedos-website`.
 
-## Pages
+## Status
+
+- **Live.** GitHub Pages serves the site from the `master` branch through the
+  `deploy.yml` workflow. That workflow runs the Playwright tests (Chromium)
+  before it publishes.
+- **May be merged.** [`docs/merge-proposal.md`](docs/merge-proposal.md)
+  proposes moving this content into `www.embeddedos.org` and then archiving
+  this repository. It is a proposal awaiting approval. No archive, delete or
+  redirect has happened.
+- **Component details are written by hand.** Feature lists, board counts and
+  API pages for EoS components are maintained in this repository, so they can
+  fall behind the component repositories. If the site and a component's own
+  repository disagree, the component repository is correct.
+- **No certifications.** This repository holds no safety, security or
+  regulatory certificates. Where the home page lists standards (for example
+  under "Standards Compliant"), do not read that as a certification claim.
+
+## What the site contains
 
 | File | Page |
 |---|---|
-| `index.html` | Home / landing |
-| `getting-started.html` | Getting started guide |
-| `get-involved.html` | Contributing / community |
-| `hardware-lab.html` | Hardware lab |
-| `books.html` | Books / long-form docs index |
-| `flow.html` | Ecosystem flow / overview |
-| `kids.html` | Kids / education |
+| `index.html` | Home: ecosystem overview, architecture, supported hardware |
+| `getting-started.html` | Getting-started paths |
+| `get-involved.html` | Contributing, sponsoring and partnering |
+| `hardware-lab.html` | Hardware lab guide (running EoS on boards) |
+| `books.html` | EmbeddedOS Press book library |
+| `flow.html` | EoS platform build and deployment flow |
+| `kids.html` | Introductory guide for young learners |
+| `stacks/` | Technology stack pages (`index.html`, `eai-edge.html`) |
+| `eApps/` | eApps page (EoSim Play, browser extensions) and icons |
+| `downloads/` | Downloads page |
+| `docs/index.html` | Documentation hub |
+| `docs/*.html` | Per-component reference pages (13 pages, below) |
 | `404.html` | Not-found page |
 
-Supporting content:
+The component reference pages in `docs/` are for `eos`, `eboot`, `ebuild`,
+`eai`, `eipc`, `eni`, `edb`, `ebrowser`, `eoffice`, `eosim`, `eostudio`,
+`eosuite` (eApps suite) and `eserviceapps`.
 
-```text
-js/          animations.js, ebot-chat.js, search.js, site-chrome.js
-stacks/      Technology stack pages (eai-edge.html, index.html)
-eApps/       eApps index + icons
-downloads/   Downloads index
-docs/        Component docs (ebrowser, ebuild, eai, eos, ...) + book/ + wiki/
-style.css    Global styles
-sitemap.xml, robots.txt, _headers, favicon.svg, og-image.png
-```
+Site-wide behaviour lives in `js/`:
 
-## Community
+- `site-chrome.js` builds the shared navbar and footer.
+- `search.js` provides client-side page search over a fixed page list.
+- `ebot-chat.js` is the "eBot" helper. It matches keywords against a built-in
+  list of answers in the browser. It calls no AI service and makes no network
+  requests.
+- `animations.js` adds scroll-reveal effects.
 
-- [Wiki](https://github.com/embeddedos-org/embeddedos-org.github.io/wiki)
-- [Discussions](https://github.com/embeddedos-org/embeddedos-org.github.io/discussions)
-- [Issues](https://github.com/embeddedos-org/embeddedos-org.github.io/issues)
-- [Projects](https://github.com/orgs/embeddedos-org/projects)
-- [Agent guide](AGENTS.md)
+## Where it fits in EoS
 
-The six published Wiki pages are also preserved in [`docs/wiki/`](docs/wiki/Home.md)
-so their content can be reviewed and maintained with the site source.
+The EoS design notes group this repository with `.github`, `embeddedos-org`,
+`www.embeddedos.org` and `eBooks` as the **Org & public** repositories. It
+publishes documentation and links. It contains no EoS runtime code: the only
+code is the site's own browser JavaScript, build script and tests.
 
-## Develop
+## Quick start
 
-Serve the site locally (static file server on port 8080):
+Requirements: Node.js (CI uses Node 20) and Python 3. Static checks need
+only the Python standard library.
+
+### Serve locally
 
 ```bash
+npm install
 npm run serve      # npx http-server . -p 8080 -s
 ```
 
 Then open <http://localhost:8080>.
 
-## Test
+### Static Python tests (no browser, no server)
 
-Tests use [Playwright](https://playwright.dev). The config
-(`playwright.config.js`) runs specs from `tests/` across chromium, firefox,
-webkit, and a mobile-chrome viewport against `http://localhost:8080` (override
-with `BASE_URL`). Start the server (`npm run serve`) in another terminal first.
+These suites read the files in the repository: HTML structure, meta tags,
+links, sitemap, security headers and the `scripts/build-deploy.py` minifier.
+They run with the standard-library `unittest` runner:
 
 ```bash
-npm test               # all Playwright specs
-npm run test:chromium  # chromium only
-npm run test:links     # link checks
-npm run test:seo       # SEO checks
-npm run test:perf      # performance checks
-npm run test:a11y      # accessibility checks
-npm run test:responsive
-
-npm run check:links    # linkinator crawl of the running site
-npm run lint:html      # html-validate
-npm run lighthouse     # Lighthouse CI collect
-npm run audit          # test + check:links
+for d in unit smoke functional integration security regression \
+         acceptance ui_ux performance; do
+  python3 -m unittest discover -s tests/$d -t .
+done
 ```
 
-## Deploy
+`python3 run_all_tests.py` runs a different set: only `tests/unit`,
+`tests/functional`, `tests/performance` and `tests/simulation` through
+`pytest`, so it needs `pytest` installed. The simulation tests also
+need the Python `playwright` package. One of them tries to install Playwright
+with `pip` if it is missing.
 
-The site is deployed to GitHub Pages via the `deploy.yml` workflow. Content is
-served as-is from the repository root.
+Flag known-wrong product, book and repository counts that contradict the
+canonical list (13 products, 14 books):
+
+```bash
+python3 scripts/check-product-canon.py
+```
+
+### Browser tests (Playwright)
+
+`playwright.config.js` runs the six `tests/*.spec.js` files in Chromium,
+Firefox, WebKit and a mobile Chrome viewport against `http://localhost:8080`.
+Set `BASE_URL` to test somewhere else. Start `npm run serve` in another
+terminal first.
+
+```bash
+npx playwright install   # once; `npm test` needs all three browsers
+npm test                 # all projects
+npm run test:chromium    # Chromium only
+npm run test:links       # links.spec.js
+npm run test:seo         # seo.spec.js
+npm run test:perf        # performance.spec.js
+npm run test:a11y        # accessibility.spec.js
+npm run test:responsive  # responsive.spec.js
+
+npm run check:links      # linkinator crawl of the running site
+npm run lint:html        # html-validate (never fails the run)
+npm run lighthouse       # Lighthouse CI collect
+npm run audit            # npm test + check:links
+```
+
+### Minified build (optional)
+
+```bash
+npm run build      # python3 scripts/build-deploy.py -> dist/
+```
+
+This writes a minified copy of the site to `dist/` and does not change any
+tracked file. GitHub Pages does not use it: `deploy.yml` publishes the
+repository root as-is.
+
+## Automation
+
+| Workflow | What it does |
+|---|---|
+| `deploy.yml` | Playwright (Chromium) tests, then publish to GitHub Pages |
+| `nightly.yml` | Daily Playwright run, link check and Lighthouse audit |
+| `health-check.yml` | Weekly broken-link crawl of the live site and org profile |
+| `check-canon.yml` | Runs `scripts/check-product-canon.py` |
+| `lint-readme.yml` | markdownlint (`.markdownlint.yml`) and offline lychee link check on Markdown files |
+| `codeql.yml`, `scorecard.yml` | CodeQL and OpenSSF Scorecard scans |
+
+## Repository layout
+
+```text
+*.html            Top-level pages (see table above)
+style.css         Global styles
+js/               Shared site scripts
+docs/             Documentation hub, component pages, ecosystem guide,
+                  wiki mirror (docs/wiki/), screenshots, videos
+stacks/ eApps/ downloads/
+scripts/          build-deploy.py, check-product-canon.py, image generators
+tests/            Playwright specs (*.spec.js) and Python test suites
+sitemap.xml, robots.txt, _headers, favicon.svg, og-image.png
+```
+
+## Documentation
+
+- [Ecosystem guide](docs/embeddedos-ecosystem-guide.md) (Markdown source)
+- [Merge proposal](docs/merge-proposal.md)
+- [Wiki mirror](docs/wiki/Home.md): copies of the six published wiki pages,
+  kept here so they can be reviewed with the site source
+- [Changelog](CHANGELOG.md)
+- [Testing standards](TESTING.md) and [agent guide](AGENTS.md)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Commit messages follow Conventional
+Commits. Please report security issues as described in
+[SECURITY.md](SECURITY.md), not in public issues.
+
+- [Issues](https://github.com/embeddedos-org/embeddedos-org.github.io/issues)
+- [Discussions](https://github.com/embeddedos-org/embeddedos-org.github.io/discussions)
+- [Wiki](https://github.com/embeddedos-org/embeddedos-org.github.io/wiki)
+- [Projects](https://github.com/orgs/embeddedos-org/projects)
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. Copyright (c) 2024-2026 EmbeddedOS (EoS) Research Foundation. See
+[LICENSE](LICENSE).
