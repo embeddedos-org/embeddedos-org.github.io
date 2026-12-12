@@ -8,7 +8,8 @@ node_modules):
     ─────────────────────
     eVera                          (dropped product)
     eStocks / eStocks_Trading_Scripts (dropped product)
-    eHardware-Designs-Products     (renamed -> eCAD-Hardware-Products)
+    eHardware-Designs-Products     (renamed -> ePhysicalAI-PCB-Hardware-Designs)
+    eCAD-Hardware-Products         (renamed -> ePhysicalAI-PCB-Hardware-Designs)
     "15 products" / "15 Products"  (canonical is 13)
     "16 books"  / "16 Books"       (canonical is 14)
     "16 titles" / "16 guides"      (canonical is 14)
@@ -50,7 +51,8 @@ FORBIDDEN: list[tuple[str, str]] = [
     (r'\beVera\b',                     'eVera (dropped product)'),
     (r'\beStocks\b',                   'eStocks (dropped product)'),
     (r'eStocks_Trading_Scripts',       'eStocks_Trading_Scripts (dropped product / renamed away)'),
-    (r'eHardware-Designs-Products',    'eHardware-Designs-Products (renamed -> eCAD-Hardware-Products)'),
+    (r'eHardware-Designs-Products',    'eHardware-Designs-Products (renamed -> ePhysicalAI-PCB-Hardware-Designs)'),
+    (r'eCAD-Hardware-Products',        'eCAD-Hardware-Products (renamed -> ePhysicalAI-PCB-Hardware-Designs)'),
     (r'\b15 [Pp]roducts\b',            '"15 products" (canonical is 13)'),
     (r'\b15 repos\b',                  '"15 repos" (canonical is 13)'),
     (r'\b15-product\b',                '"15-product" (canonical is 13-product)'),
@@ -68,7 +70,7 @@ EXPECTED_AT_LEAST_ONCE: list[tuple[str, str]] = [
     # Re-enable per-repo if you want to enforce the canonical hardware repo
     # name appears somewhere. Disabled here so the same script can be dropped
     # into any repo (including ones that don't list products).
-    # (r'eCAD-Hardware-Products', 'expected to mention the canonical hardware repo'),
+    # (r'ePhysicalAI-PCB-Hardware-Designs', 'expected to mention the canonical hardware repo'),
 ]
 
 
