@@ -94,15 +94,15 @@ Each game reuses the <strong style="color:var(--green)">exact same 3D geometry a
 
 <h2 id="eosim-tool" style="border:none;text-align:center;font-size:1.8rem"><span class="section-icon">🖥️</span>EoSim — Official Simulation Platform</h2>
 <p style="text-align:center;color:var(--text-secondary);max-width:700px;margin:0 auto 1.5rem">
-<strong style="color:var(--red)">EoSim</strong> is the multi-architecture embedded simulation platform — supporting <strong>52+ platforms</strong> across 12 architectures with native Python simulation, QEMU, Renode, VirtualBox, VMware, Docker-like layers, and snapshots.
+<strong style="color:var(--red)">EoSim</strong> is the multi-architecture embedded simulation platform — with <strong>161 platform definitions</strong> across 16 architectures, QEMU and Renode launchers, and an experimental native Python engine.
 </p>
 
 <div class="sim-grid">
 <div class="sim-card" style="border-top:3px solid #f87171">
 <img src="icons/eosim.svg" alt="EoSim">
 <h3 style="color:#f87171">🖥️ EoSim Engine</h3>
-<p>52+ platform definitions — ARM, RISC-V, Xtensa, x86, MIPS, PowerPC. Native + QEMU + Renode + VirtualBox + VMware engines.</p>
-<span class="reuse-badge">Python · 12 Architectures</span>
+<p>161 platform definitions — ARM, RISC-V, Xtensa, x86, MIPS, PowerPC and others. Native + QEMU + Renode engines.</p>
+<span class="reuse-badge">Python · 16 Architectures</span>
 </div>
 <div class="sim-card" style="border-top:3px solid #fb923c">
 <h3 style="color:#fb923c;margin-top:0.5rem">🎨 14 3D Renderers</h3>
@@ -137,7 +137,7 @@ Each game reuses the <strong style="color:var(--green)">exact same 3D geometry a
 <div class="callout callout-tip"><div class="callout-title">Quick Start — EoSim</div>
 <pre><code>pip install git+https://github.com/embeddedos-org/eosim.git
 
-eosim list                            # 52+ platforms
+eosim list                            # 161 platforms
 eosim run stm32f4 --gui               # launch simulation with GUI
 eosim vbox create x86_64-linux        # generate VirtualBox VM
 eosim vmware create raspi4            # generate VMware VM
@@ -234,7 +234,7 @@ EoSim is available as a <strong style="color:var(--green)">plugin for every plat
 <div class="callout callout-info"><div class="callout-title">EoSim Plugin Architecture</div>
 <pre><code>┌─────────────────────────────────────────────────────────────┐
 │                    EoSim Core Engine                         │
-│  (52+ platforms, 14 renderers, QEMU/Renode/VBox/VMware)     │
+│  (161 platform defs, 32 domain renderers, QEMU/Renode)      │
 ├─────────────────────────────────────────────────────────────┤
 │                  Plugin Interfaces                           │
 │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐       │

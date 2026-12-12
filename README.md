@@ -24,8 +24,10 @@ needed to serve it. The npm package name is `embeddedos-website`.
   fall behind the component repositories. If the site and a component's own
   repository disagree, the component repository is correct.
 - **No certifications.** This repository holds no safety, security or
-  regulatory certificates. Where the home page lists standards (for example
-  under "Standards Compliant"), do not read that as a certification claim.
+  regulatory certificates. The home page lists standards under "Standards We
+  Target", states that no certification is claimed, and links to the
+  organisation's
+  [`STANDARDS.md`](https://github.com/embeddedos-org/.github/blob/master/STANDARDS.md).
 
 ## What the site contains
 

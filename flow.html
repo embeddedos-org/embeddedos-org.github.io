@@ -171,8 +171,8 @@
 <div class="flow-step step-eosim" id="step7"><div class="flow-dot"></div><div class="step-num">7</div>
 <span class="tooltip">Boot image in virtual machine and run full test suite</span>
 <h3>&#128300; Simulate &amp; Test</h3>
-<p><strong style="color:var(--red)">EoSim</strong> boots the image in a VM. Runs <strong>583+ tests</strong> across <strong>52 platforms</strong> and <strong>14 CPU architectures</strong> (GPIO, UART, SPI, I2C, crypto, OTA, AI).</p>
-<span class="step-output">&#8594; 583 tests passed</span></div>
+<p><strong style="color:var(--red)">EoSim</strong> boots the image in a VM. Its registry has <strong>161 platform definitions</strong> across <strong>16 CPU architectures</strong>; 10 run under QEMU, 4 under Renode, and the rest on an experimental native engine.</p>
+<span class="step-output">&#8594; JUnit XML test report</span></div>
 <div class="flow-step step-eboot" id="step8"><div class="flow-dot"></div><div class="step-num">8</div>
 <span class="tooltip">Flash firmware to real hardware and connect to AI server</span>
 <h3>&#128640; Deploy</h3>
