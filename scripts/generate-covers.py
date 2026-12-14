@@ -149,7 +149,7 @@ PRODUCTS = [
         "subtitle": "Hardware Design & Products",
         "color": "#3fb950",
         "accent": "#1a6b2a",
-        "repo": "eHardware-Designs-Products",
+        "repo": "ePhysicalAI-PCB-Hardware-Designs",
         "icon": "pcb",
     },
     {

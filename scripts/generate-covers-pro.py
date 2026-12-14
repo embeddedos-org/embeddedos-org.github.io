@@ -105,7 +105,7 @@ PRODUCTS = [
     {"name": "eHardware", "full": "eHardware Designs", "sub": "Hardware Design\n& Product Engineering",
      "tagline": "PCB \u00b7 Radar \u00b7 Health Sensors \u00b7 KiCad",
      "c1": (0.247,0.725,0.314), "c2": (0.102,0.420,0.165), "c3": (0.02,0.12,0.04),
-     "repo": "eHardware-Designs-Products", "icon": "pcb", "edition": "Definitive Guide"},
+     "repo": "ePhysicalAI-PCB-Hardware-Designs", "icon": "pcb", "edition": "Definitive Guide"},
     {"name": "EmbeddedOS", "full": "Complete Ecosystem", "sub": "15 Products \u00b7 One Platform\nFrom Bootloader to Browser",
      "tagline": "The Definitive Reference for the Full EoS Platform",
      "c1": (0.737,0.549,1.0), "c2": (0.345,0.651,1.0), "c3": (0.05,0.03,0.18),
