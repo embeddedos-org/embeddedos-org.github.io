@@ -1,0 +1,60 @@
+name: PR policy
+
+# Pull-request metadata checks: the linked-issue policy and the PR author
+# auto-assign. These are review-stage checks: they run on every pull request,
+# approved or not (CI/CD in ci.yml and codeql.yml waits for an approving
+# review).
+#
+# governance/workflows.json in embeddedos-org/.github limits this repository
+# to a fixed set of workflow files; add a job to an existing file instead of
+# adding a file.
+#
+# Was linked-issue.yml (pull_request_target: opened, edited, reopened,
+# synchronize) and auto-assign.yml (pull_request: opened). Both triggers are
+# kept as they were, and each job runs only on its own event. The two files
+# had different permissions, so permissions are per job.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+  pull_request:
+    types: [opened]
+
+jobs:
+  # Was linked-issue.yml.
+  policy:
+    if: github.event_name == 'pull_request_target'
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: embeddedos-org/.github/.github/workflows/linked-issue-policy.yml@e6661a85511cb8194cdb6ab29ec5ea0f6278354d
+    with:
+      policy_ref: 92cb596c773496ec4df76717e8acf0e6b7700f73
+
+  # Was auto-assign.yml.
+  assign:
+    # Skip the cases where assignment can never succeed, rather than failing:
+    #   * Fork PRs get a read-only GITHUB_TOKEN, so addAssignees returns 403
+    #     'Resource not accessible by integration' regardless of the
+    #     permissions granted below.
+    #   * Bot accounts such as dependabot[bot] are not assignable and return
+    #     403 Forbidden.
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'opened'
+      && (github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.type != 'Bot')
+    permissions:
+      issues: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assign PR to author
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.addAssignees({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              assignees: [context.payload.pull_request.user.login]
+            });

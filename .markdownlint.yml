@@ -1,5 +1,6 @@
 # markdownlint configuration, ported from embeddedos-org/embeddedos-org
-# (9475a30) together with the lint-readme workflow it belongs to (6fc5b85).
+# (9475a30) together with the lint-readme workflow it belongs to (6fc5b85);
+# that workflow's jobs are now in .github/workflows/ci.yml.
 # markdownlint-cli auto-discovers this file, so the workflow needs no flags.
 
 # MD013 (line-length): prose stays at the 80-column guideline; tables are

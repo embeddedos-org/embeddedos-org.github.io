@@ -2,7 +2,7 @@
 
 [![CodeQL](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/codeql.yml/badge.svg)](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/codeql.yml)
 [![Scorecard](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/scorecard.yml/badge.svg)](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/scorecard.yml)
-[![Deploy](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/deploy.yml)
+[![Deploy](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/docs.yml/badge.svg)](https://github.com/embeddedos-org/embeddedos-org.github.io/actions/workflows/docs.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Source for the EmbeddedOS (EoS) developer portal at
@@ -13,7 +13,7 @@ needed to serve it. The npm package name is `embeddedos-website`.
 ## Status
 
 - **Live.** GitHub Pages serves the site from the `master` branch through the
-  `deploy.yml` workflow. That workflow runs the Playwright tests (Chromium)
+  `docs.yml` workflow. That workflow runs the Playwright tests (Chromium)
   before it publishes.
 - **May be merged.** [`docs/merge-proposal.md`](docs/merge-proposal.md)
   proposes moving this content into `www.embeddedos.org` and then archiving
@@ -137,19 +137,25 @@ npm run build      # python3 scripts/build-deploy.py -> dist/
 ```
 
 This writes a minified copy of the site to `dist/` and does not change any
-tracked file. GitHub Pages does not use it: `deploy.yml` publishes the
+tracked file. GitHub Pages does not use it: `docs.yml` publishes the
 repository root as-is.
 
 ## Automation
 
 | Workflow | What it does |
 |---|---|
-| `deploy.yml` | Playwright (Chromium) tests, then publish to GitHub Pages |
-| `nightly.yml` | Daily Playwright run, link check and Lighthouse audit |
-| `health-check.yml` | Weekly broken-link crawl of the live site and org profile |
-| `check-canon.yml` | Runs `scripts/check-product-canon.py` |
-| `lint-readme.yml` | markdownlint (`.markdownlint.yml`) and offline lychee link check on Markdown files |
+| `docs.yml` | Playwright (Chromium) tests, then publish to GitHub Pages |
+| `scheduled.yml` | Daily Playwright run, link check and Lighthouse audit; weekly broken-link crawl of the live site and org profile |
+| `ci.yml` | Runs `scripts/check-product-canon.py`; markdownlint (`.markdownlint.yml`) and offline lychee link check on Markdown files; pull-request Playwright and HTML checks; npm build and test, and the GitHub Release on `v*` tags; workflow allowlist guard |
+| `pr-policy.yml` | Linked-issue policy and PR author auto-assign |
+| `release.yml` | Moves the `release` branch to each `vX.Y.Z` tag |
 | `codeql.yml`, `scorecard.yml` | CodeQL and OpenSSF Scorecard scans |
+
+On pull requests, the jobs in `ci.yml` and `codeql.yml` run only after the
+pull request has an approving review. The workflow guard and `pr-policy.yml`
+run on every pull request. `governance/workflows.json` in
+[embeddedos-org/.github](https://github.com/embeddedos-org/.github) limits
+this repository to these workflow files.
 
 ## Repository layout
 

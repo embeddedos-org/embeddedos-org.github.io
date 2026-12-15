@@ -1,16 +1,117 @@
 name: CI — embeddedos-org.github.io
 
+# Every push and pull-request check for this repository: build and test,
+# canonical-content validation, Markdown lint and link check, the pull-request
+# Playwright quality check, and the workflow guard.
+#
+# governance/workflows.json in embeddedos-org/.github limits this repository
+# to a fixed set of workflow files; add a job to an existing file instead of
+# adding a file.
+#
+# Pull requests get CI/CD only after review. On a pull request only the
+# workflow guard runs (and pr-policy.yml) until the pull request has an
+# approving review (embeddedos-org/.github reusable-approval-gate.yml); the
+# approval itself (pull_request_review) then starts the CI/CD jobs, and later
+# pushes to an approved pull request run them again.
+#
+# Was ci.yml, check-canon.yml, lint-readme.yml and pr-check.yml. Each job runs
+# on the events its old workflow ran on:
+#   test, release      push to main/develop, push of a v* tag, pull request
+#                      into main (release: v* tags only, after test)
+#   canon              push, pull request, workflow_dispatch (path-filtered)
+#   markdownlint,      push, pull request (path-filtered)
+#   lychee
+#   pr-check-test      pull request into master
+# Branch pushes run only on long-lived branches; a feature branch is checked
+# through its pull request. Tag pushes still run everything that ran on them
+# before: check-canon.yml and lint-readme.yml ran on every tag push (GitHub
+# does not evaluate path filters for tag pushes), ci.yml on v* tags.
+#
+# Permissions and concurrency are per job: the old files disagreed, and
+# ci.yml had no permissions block, so its jobs keep the repository default.
 on:
   push:
-    branches: [main, develop]
-    tags: ["v*"]
+    branches: [master, main, develop]
+    tags: ['**']
   pull_request:
-    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted]
+  workflow_dispatch: {}
 
 jobs:
+  # CI/CD gate: 'true' for every non-pull-request event, and for a pull
+  # request with an approving review.
+  approval:
+    if: github.event_name != 'pull_request_review' || github.event.review.state == 'approved'
+    # The gate reads the pull request's reviews; a called workflow cannot
+    # have more permissions than its caller grants.
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: embeddedos-org/.github/.github/workflows/reusable-approval-gate.yml@master
+
+  # Path filters for the jobs below. A workflow has one `paths:` list, so
+  # per-job filters are computed here from the commit range instead.
+  # Pushes with no usable `before` commit (new branches and tags), and manual
+  # runs, select every job.
+  changes:
+    name: Detect changed paths
+    needs: approval
+    if: needs.approval.outputs.approved == 'true'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      canon: ${{ steps.diff.outputs.canon }}
+      markdown: ${{ steps.diff.outputs.markdown }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          all=false
+          case "$EVENT" in
+            pull_request|pull_request_review) range="HEAD^1..HEAD" ;;
+            push)
+              if [[ "$BEFORE" =~ ^0+$ ]] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+                all=true
+              else
+                range="$BEFORE..$GITHUB_SHA"
+              fi ;;
+            *) all=true ;;
+          esac
+          changed() {
+            if $all; then echo true; return; fi
+            if [ -n "$(git diff --name-only "$range" -- "$@")" ]; then echo true; else echo false; fi
+          }
+          {
+            echo "canon=$(changed ':(glob)**/*.html' ':(glob)**/*.md' scripts/check-product-canon.py .github/workflows/ci.yml)"
+            echo "markdown=$(changed ':(glob)**/*.md')"
+          } | tee -a "$GITHUB_OUTPUT"
+
   # ── Build & Test ──────────────────────────────────────────────────────────
+  # Was ci.yml (push to main/develop, push of a v* tag, pull request into main).
   test:
     name: Build & Test
+    needs: approval
+    if: >-
+      needs.approval.outputs.approved == 'true'
+      && (
+        (github.event_name == 'push'
+          && (github.ref == 'refs/heads/main'
+            || github.ref == 'refs/heads/develop'
+            || (startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '/'))))
+        || ((github.event_name == 'pull_request' || github.event_name == 'pull_request_review')
+          && github.event.pull_request.base.ref == 'main')
+      )
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -43,11 +144,13 @@ jobs:
           retention-days: 30
 
   # ── Release ───────────────────────────────────────────────────────────────
+  # Was ci.yml. Stays next to `test`, which it needs: a job cannot depend on
+  # a job in another workflow file.
   release:
     name: Create GitHub Release
     runs-on: ubuntu-22.04
-    needs: test
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [approval, test]
+    if: needs.approval.outputs.approved == 'true' && (startsWith(github.ref, 'refs/tags/v'))
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -62,3 +165,122 @@ jobs:
         with:
           files: embeddedos-org-web-${{ github.ref_name }}-web.tar.gz
           generate_release_notes: true
+
+  # Was check-canon.yml (job id `validate`).
+  canon:
+    name: Validate canonical product/book counts
+    needs: [approval, changes]
+    if: needs.approval.outputs.approved == 'true' && (needs.changes.outputs.canon == 'true')
+    permissions:
+      contents: read
+    concurrency:
+      group: check-canon-${{ github.ref }}${{ github.event_name == 'pull_request_review' && github.event.review.state != 'approved' && format('-review-{0}', github.run_id) || '' }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run canonical-content validator
+        run: python scripts/check-product-canon.py
+
+  # Was lint-readme.yml.
+  markdownlint:
+    name: markdownlint
+    needs: [approval, changes]
+    if: >-
+      needs.approval.outputs.approved == 'true'
+      && (github.event_name != 'workflow_dispatch' && needs.changes.outputs.markdown == 'true')
+    permissions:
+      contents: read
+    concurrency:
+      group: lint-readme-markdownlint-${{ github.ref }}${{ github.event_name == 'pull_request_review' && github.event.review.state != 'approved' && format('-review-{0}', github.run_id) || '' }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run markdownlint
+        run: npx --yes markdownlint-cli '**/*.md' --ignore node_modules --ignore docs/wiki
+
+  # Was lint-readme.yml.
+  lychee:
+    name: lychee link check (offline)
+    needs: [approval, changes]
+    if: >-
+      needs.approval.outputs.approved == 'true'
+      && (github.event_name != 'workflow_dispatch' && needs.changes.outputs.markdown == 'true')
+    permissions:
+      contents: read
+    concurrency:
+      group: lint-readme-lychee-${{ github.ref }}${{ github.event_name == 'pull_request_review' && github.event.review.state != 'approved' && format('-review-{0}', github.run_id) || '' }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: lychee --offline
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --verbose --exclude-path '^docs/wiki/' './**/*.md'
+          fail: true
+
+  # Was pr-check.yml (job id `test`; renamed, ci.yml already has a `test`).
+  pr-check-test:
+    needs: approval
+    if: >-
+      needs.approval.outputs.approved == 'true'
+      && ((github.event_name == 'pull_request' || github.event_name == 'pull_request_review')
+        && github.event.pull_request.base.ref == 'master')
+    permissions:
+      contents: read
+    concurrency:
+      group: pr-check-${{ github.ref }}${{ github.event_name == 'pull_request_review' && github.event.review.state != 'approved' && format('-review-{0}', github.run_id) || '' }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      # playwright.config.js runs chromium, firefox and webkit; installing only
+      # chromium made every firefox/webkit test fail at launch on every PR.
+      - run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: HTML validation
+        run: |
+          npx html-validate "*.html" "docs/*.html" --config '{"extends":["html-validate:recommended"],"rules":{"no-inline-style":"off","no-trailing-whitespace":"off","attr-quotes":"off","element-permitted-content":"off","svg-focusable":"off","no-raw-characters":"off"}}' || true
+
+      - name: Start server
+        run: npx http-server . -p 8080 -s &
+      - name: Wait for server
+        run: npx wait-on http://localhost:8080 --timeout 15000
+
+      - name: Run tests
+        run: npx playwright test tests/ --reporter=list
+
+      - name: Link check
+        run: |
+          npx linkinator http://localhost:8080 \
+            --recurse \
+            --skip "github.com|googletagmanager" \
+            --timeout 10000 || true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: pr-test-results
+          path: test-results/
+
+  # Review-stage check: runs on every pull request, approved or not, and on
+  # every push; not again for a review.
+  workflow-guard:
+    uses: embeddedos-org/.github/.github/workflows/reusable-workflow-guard.yml@master
