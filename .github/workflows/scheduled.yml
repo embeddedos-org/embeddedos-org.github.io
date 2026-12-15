@@ -1,20 +1,44 @@
-name: Nightly Quality Audit
+name: Scheduled
 
+# Every cron- and manually-triggered job for this repository: the nightly
+# quality audit and the weekly live-site link crawl.
+#
+# governance/workflows.json in embeddedos-org/.github limits this repository
+# to a fixed set of workflow files; add a job to an existing file instead of
+# adding a file.
+#
+# Was nightly.yml and health-check.yml. Each job runs only on its own cron;
+# a manual run (workflow_dispatch) runs every job, or the one picked in
+# `only`. Permissions and concurrency are per job because the two old files
+# had different permissions.
 on:
   schedule:
-    - cron: '0 6 * * *'  # Daily at 6 AM UTC
+    - cron: '0 6 * * *'  # Daily at 6 AM UTC (audit, was nightly.yml)
+    # Weekly — Mondays 06:00 UTC (linkinator, was health-check.yml)
+    - cron: '0 6 * * 1'
   workflow_dispatch:
-
-permissions:
-  contents: read
-  issues: write
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+    inputs:
+      only:
+        description: Run only this job
+        type: choice
+        default: all
+        options:
+          - all
+          - audit
+          - linkinator
 
 jobs:
+  # Was nightly.yml.
   audit:
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 6 * * *')
+      || (github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'audit'))
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: nightly-quality-audit-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -167,3 +191,37 @@ jobs:
             test-output.txt
             .lighthouseci/
           retention-days: 30
+
+  # Was health-check.yml.
+  linkinator:
+    name: Crawl live sites for broken links
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 6 * * 1')
+      || (github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'linkinator'))
+    permissions:
+      contents: read
+    concurrency:
+      group: health-check-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Crawl developer portal
+        run: |
+          npx --yes linkinator@6 https://embeddedos-org.github.io \
+            --recurse \
+            --skip 'github.com|googletagmanager|fonts.googleapis' \
+            --timeout 10000 \
+            --retry \
+            --retry-errors-count 2
+
+      - name: Crawl org profile
+        run: |
+          npx --yes linkinator@6 https://github.com/embeddedos-org \
+            --skip 'login|signup|sponsors' \
+            --timeout 10000

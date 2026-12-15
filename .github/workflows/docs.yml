@@ -1,5 +1,15 @@
 name: Deploy to GitHub Pages
 
+# Documentation and site publishing: the Playwright gate and the GitHub Pages
+# deploy of this site.
+#
+# governance/workflows.json in embeddedos-org/.github limits this repository
+# to a fixed set of workflow files; add a job to an existing file instead of
+# adding a file.
+#
+# Was deploy.yml (unchanged apart from these comments). It has no
+# pull_request trigger, so the pull-request approval gate does not apply.
+
 on:
   push:
     branches: [master, main]
@@ -15,6 +25,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Was deploy.yml.
   test:
     runs-on: ubuntu-latest
     steps:
@@ -36,6 +47,7 @@ jobs:
           name: test-results
           path: test-results/
 
+  # Was deploy.yml.
   deploy:
     needs: test
     runs-on: ubuntu-latest

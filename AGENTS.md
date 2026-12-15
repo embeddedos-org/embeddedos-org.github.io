@@ -27,6 +27,11 @@ and vanilla JavaScript; there is no application build step.
   navigation layer, not the source of truth for code or policy.
 - Pull requests must use a closing keyword for an issue in this repository,
   such as `Fixes #123`.
+- Do not add GitHub Actions workflow files. This repository may only have the
+  workflow files listed in governance/workflows.json in embeddedos-org/.github
+  (ci.yml, pr-policy.yml, codeql.yml, scorecard.yml, scheduled.yml, release.yml,
+  docs.yml). Add a job to one of those files; CI's workflow-guard job fails on
+  any other file.
 
 ## Validation
 
