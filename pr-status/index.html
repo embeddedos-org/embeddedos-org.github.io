@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.github.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmbeddedOS · PR status</title>
+<meta name="description" content="Live pull request status for the EmbeddedOS open-source project on GitHub.">
+<meta name="theme-color" content="#0a0e14">
+<link rel="canonical" href="https://embeddedos-org.github.io/pr-status/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+<style>
+:root{
+  --bg:#0a0e14;--bg2:#111620;--bg3:#181e28;--panel:#141a24;--card:#1c2230;--hover:#232b3a;
+  --fg:#eaf0f8;--muted:#8d9ab0;--dim:#5c6a7e;--line:#2a3346;
+  --blue:#4fa8ff;--violet:#b07aff;--teal:#6ec6ff;--pink:#f06ab0;--orange:#f08c3e;
+  --ok:#3ecf6e;--warn:#e0b840;--bad:#f55248;
+  --sans:'Inter','Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:'Fira Code','Cascadia Code',Consolas,monospace;
+  --nav:60px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;padding-top:var(--nav)}
+a{color:inherit}
+a:hover{color:var(--blue)}
+/* navbar, as on embeddedos.org */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav);display:flex;align-items:center;padding:0 1.5rem;
+  background:rgba(10,14,20,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1280px;width:100%;margin:0 auto;display:flex;align-items:center;gap:16px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;text-decoration:none;color:var(--fg)}
+.logo:hover{color:var(--fg)}
+.logo-icon{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 8px;border-radius:7px;font:700 .8rem var(--mono);color:#fff;
+  background:linear-gradient(135deg,#1158a6,var(--blue))}
+.logo .pill{font:500 .72rem var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.nav-links{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:4px;flex-wrap:wrap}
+.nav-links a{display:block;padding:6px 12px;border-radius:6px;color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500}
+.nav-links a:hover{color:var(--fg);background:var(--bg3)}
+.nav-links a.gh{color:var(--fg);border:1px solid var(--line)}
+@media (max-width:700px){.nav-links li.opt{display:none}}
+/* hero */
+.hero{background:linear-gradient(150deg,#0a0e14 0%,#0c1528 30%,#130d2e 60%,#0a0e14 100%);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:-50%;background:radial-gradient(circle at 30% 50%,rgba(88,166,255,.10) 0%,transparent 45%),radial-gradient(circle at 70% 50%,rgba(188,140,255,.10) 0%,transparent 45%);pointer-events:none}
+.hero .in{position:relative;max-width:1280px;margin:0 auto;padding:34px 20px 26px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.eyebrow{font:500 .78rem var(--mono);color:var(--teal);letter-spacing:.04em;margin:0 0 6px}
+h1{margin:0;font-size:2.4rem;font-weight:800;line-height:1.15;letter-spacing:-.02em;
+  background:linear-gradient(135deg,var(--blue),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sub{margin:8px 0 0;color:var(--muted);font-size:13px;font-family:var(--mono)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--muted);font-size:14px}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 20px 60px;display:flex;flex-direction:column;gap:20px}
+button,select,input[type=text],input[type=password]{font:inherit;font-size:14px;color:var(--fg);background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:7px 12px;transition:border-color .15s,background .15s}
+button:hover,select:hover{border-color:var(--blue);background:var(--hover)}
+button{cursor:pointer}
+button.primary{background:linear-gradient(135deg,#1158a6,var(--blue));border-color:transparent;color:#fff;font-weight:600}
+button.primary:hover{filter:brightness(1.1)}
+button:disabled{opacity:.55;cursor:default}
+input[type=checkbox]{accent-color:var(--blue)}
+.lead{margin:0;font-size:16px;color:var(--muted)}
+.lead b{color:var(--fg);font-family:var(--mono)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.tile{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 10%,var(--card)),var(--card));border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+.tile::before{content:'';position:absolute;left:0;top:0;right:0;height:3px;background:var(--acc)}
+.tile .label{color:var(--muted);font-size:13px}
+.tile .num{font:600 36px/1.15 var(--mono);color:var(--acc);font-variant-numeric:tabular-nums;margin-top:4px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--muted);font-size:14px;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+.controls label{display:inline-flex;gap:6px;align-items:center}
+.notice{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:10px;padding:12px 14px}
+.notice.bad{border-left-color:var(--bad)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:14px;align-items:start}
+.person{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--p);border-radius:12px;padding:14px 16px;min-width:0;transition:border-color .15s}
+.person:hover{border-color:color-mix(in srgb,var(--p) 50%,var(--line));border-left-color:var(--p)}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--p);color:#0a0e14;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.name{font-size:16px;font-weight:650;overflow-wrap:anywhere}
+.handle{color:var(--muted);font-size:12.5px;font-family:var(--mono);text-decoration:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{font-size:12px;border-radius:999px;padding:1px 9px;color:var(--c,var(--blue));background:color-mix(in srgb,var(--c,var(--blue)) 14%,transparent);border:1px solid color-mix(in srgb,var(--c,var(--blue)) 35%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:flex;height:6px;border-radius:999px;overflow:hidden;background:var(--line);margin-bottom:10px}
+.bar span{flex-basis:0}
+.bar .fresh{background:var(--blue)}
+.bar .quiet{background:var(--warn)}
+.subhead{color:var(--dim);font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px}
+ul.prs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+ul.prs li{font-size:13.5px;border-left:3px solid var(--edge,var(--line));padding-left:9px;overflow-wrap:anywhere}
+.tag{display:inline-block;text-decoration:none;font:600 12px var(--mono);border-radius:6px;padding:1px 7px;color:var(--t);background:color-mix(in srgb,var(--t) 14%,transparent)}
+.tag:hover{color:var(--t);text-decoration:underline}
+.meta{color:var(--muted);font-size:12.5px}
+.meta .quiet{color:var(--warn);font-weight:600}
+details.more{margin-top:8px}
+details.more summary{cursor:pointer;color:var(--muted);font-size:13px;margin-bottom:8px}
+details.settings{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+details.settings summary{cursor:pointer;font-weight:600}
+details.settings p{color:var(--muted);font-size:13px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.empty{color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.panel-h{margin:0 0 2px;font-size:17px;font-weight:700}
+.board,.activity{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+.board::before,.activity::before{content:'';position:absolute;left:0;top:0;right:0;height:3px}
+.board::before{background:linear-gradient(90deg,var(--violet),var(--pink))}
+.activity::before{background:linear-gradient(90deg,var(--blue),var(--teal))}
+.board{position:sticky;top:calc(var(--nav) + 12px)}
+.board h2,.activity h2{margin:0 0 2px;font-size:17px;font-weight:700}
+.board .note,.activity .note,.projects-head .note{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+.board ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.board li{display:grid;grid-template-columns:22px 30px minmax(0,1fr);gap:8px;align-items:center}
+.board .rank{color:var(--dim);font:600 13px var(--mono);text-align:right}
+.board li:nth-child(1) .rank{color:var(--warn)}
+.board li:nth-child(2) .rank,.board li:nth-child(3) .rank{color:var(--orange)}
+.board .av{width:30px;height:30px;font-size:12px}
+.board .bname{font-weight:600;overflow-wrap:anywhere;font-size:14px;text-decoration:none}
+.board .counts{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.board .chip{font-size:11.5px}
+.tablewrap{overflow-x:auto}
+.projects{display:flex;flex-direction:column;gap:10px}
+.projects-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+.projects-head h2{margin:0;font-size:17px;font-weight:700}
+.projects-head .note{margin:2px 0 0}
+.pp{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--p);border-radius:12px;padding:10px 14px}
+.pp summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:center;list-style:none}
+.pp summary::-webkit-details-marker{display:none}
+.pp summary::before{content:'▸';color:var(--muted);width:12px}
+.pp[open] summary::before{content:'▾'}
+.pp .pname{font-weight:650;font-size:15px}
+.pp .pcount{color:var(--muted);font-size:13px}
+.pp .tags{display:flex;flex-wrap:wrap;gap:5px;flex-basis:100%;padding-left:20px}
+.pp .inner{max-height:420px;overflow:auto;margin-top:10px}
+.pp table{border-collapse:collapse;width:100%;font-size:13px}
+.pp th,.pp td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.pp thead th{position:sticky;top:0;background:var(--card);white-space:nowrap;color:var(--muted);font-weight:600}
+.pp tr.proj td{background:color-mix(in srgb,var(--t) 9%,var(--card));font-weight:650}
+.pp tr.proj a{color:var(--t);text-decoration:none;font-family:var(--mono)}
+.pp tr.proj .sum{font-weight:400;color:var(--muted);margin-left:8px}
+.pp td a{color:var(--teal)}
+table.act{border-collapse:collapse;width:100%;font-size:14px}
+table.act th,table.act td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.act tbody tr:not(.detail):hover td{background:var(--hover)}
+table.act th.n,table.act td.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+table.act thead th{position:sticky;top:0;background:var(--card);white-space:nowrap}
+table.act th button{font:inherit;font-size:13px;font-weight:600;border:0;background:none;padding:0;color:var(--muted);cursor:pointer}
+table.act th button:hover{color:var(--fg);background:none}
+table.act th button[aria-sort-dir]{color:var(--fg)}
+table.act th button[aria-sort-dir]::after{content:attr(aria-sort-dir);margin-left:4px;color:var(--blue)}
+table.act td .handle{display:block}
+table.act td.warn{color:var(--warn);font-weight:650}
+table.act td.ok{color:var(--ok);font-weight:650}
+table.act tr.detail td{background:var(--bg2);padding:10px}
+table.act .inner{max-height:340px;overflow:auto}
+table.act .inner table{border-collapse:collapse;width:100%;font-size:13px}
+table.act .inner td,table.act .inner th{padding:5px 8px;border-bottom:1px solid var(--line)}
+table.act button.show{padding:3px 10px;font-size:12.5px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.board{position:static;order:-1}h1{font-size:1.9rem}}
+footer{border-top:1px solid var(--line);background:var(--bg2)}
+footer .in{max-width:1280px;margin:0 auto;padding:20px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;color:var(--dim);font-size:12.5px}
+footer a{color:var(--muted);text-decoration:none;margin-left:14px}
+footer a:hover{color:var(--blue)}
+@media print{.navbar,.actions,.controls,details.settings,.projects-head .row{display:none}body{padding-top:0}.layout{grid-template-columns:1fr}.board{position:static}}
+</style>
+</head>
+<body>
+<nav class="navbar" aria-label="EmbeddedOS">
+  <div class="nav-inner">
+    <a class="logo" href="https://embeddedos.org/"><span class="logo-icon">EoS</span> EmbeddedOS <span class="pill">PR status</span></a>
+    <ul class="nav-links">
+      <li class="opt"><a href="https://embeddedos.org/">Home</a></li>
+      <li class="opt"><a href="/getting-started.html">Docs</a></li>
+      <li class="opt"><a href="https://github.com/orgs/embeddedos-org/discussions">Discussions</a></li>
+      <li><a class="gh" id="org-link" href="https://github.com/embeddedos-org">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+<section class="hero">
+  <div class="in">
+    <div>
+      <p class="eyebrow" id="eyebrow">github.com/embeddedos-org</p>
+      <h1 id="title">Pull request status</h1>
+      <p class="sub" id="status">Loading pull requests from GitHub…</p>
+    </div>
+    <div class="actions">
+      <label><input type="checkbox" id="auto"> Refresh every 5 minutes</label>
+      <button type="button" class="primary" id="refresh">Refresh now</button>
+    </div>
+  </div>
+</section>
+<div class="wrap">
+  <p class="lead" id="lead" hidden></p>
+  <div id="notice" class="notice" hidden></div>
+
+  <section class="tiles" aria-label="Totals">
+    <div class="tile" style="--acc:var(--blue)"><div class="label">Open pull requests</div><div class="num" id="t-open">–</div></div>
+    <div class="tile" style="--acc:var(--violet)"><div class="label">People with open pull requests</div><div class="num" id="t-people">–</div></div>
+    <div class="tile" style="--acc:var(--warn)"><div class="label">Open with no update for <span class="stale-days">3</span>+ days</div><div class="num" id="t-stale">–</div></div>
+    <div class="tile" style="--acc:var(--ok)"><div class="label">Merged since yesterday morning</div><div class="num" id="t-merged">–</div></div>
+  </section>
+
+  <div class="controls">
+    <select id="repo" aria-label="Repository"><option value="">All repositories</option></select>
+    <select id="sort" aria-label="Sort people by">
+      <option value="open">Most open first</option>
+      <option value="oldest">Oldest open first</option>
+      <option value="quiet">Most without updates first</option>
+      <option value="merged">Most merged first</option>
+      <option value="name">Name</option>
+    </select>
+    <label><input type="checkbox" id="only-open" checked> Only people with open pull requests</label>
+    <label><input type="checkbox" id="hide-bots" checked> Hide bots</label>
+  </div>
+
+  <div class="layout">
+    <section class="people" id="people" aria-label="By person"></section>
+    <aside class="board" aria-labelledby="board-title">
+      <h2 id="board-title">Top contributors</h2>
+      <p class="note">Ranked by open pull requests plus those closed in the last <span class="board-days">30</span> days. In review means open and not a draft.</p>
+      <ol id="board"></ol>
+    </aside>
+  </div>
+
+  <section class="activity" aria-labelledby="act-title">
+    <h2 id="act-title">Activity by person</h2>
+    <p class="note">Everyone with a pull request open now or closed in the last <span class="board-days">30</span> days. Select a column heading to sort, and Show to list that person's pull requests.</p>
+    <div class="tablewrap">
+      <table class="act">
+        <thead><tr>
+          <th><button type="button" data-sort="name">Person</button></th>
+          <th class="n"><button type="button" data-sort="open">Open</button></th>
+          <th class="n"><button type="button" data-sort="review">In review</button></th>
+          <th class="n"><button type="button" data-sort="draft">Draft</button></th>
+          <th class="n"><button type="button" data-sort="stale">No update <span class="stale-days">3</span>+ days</button></th>
+          <th class="n"><button type="button" data-sort="merged">Merged</button></th>
+          <th class="n"><button type="button" data-sort="unmerged">Closed, not merged</button></th>
+          <th><button type="button" data-sort="last">Last activity</button></th>
+          <th>Pull requests</th>
+        </tr></thead>
+        <tbody id="activity-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="projects" aria-labelledby="proj-title">
+    <div class="projects-head">
+      <div>
+        <h2 id="proj-title">Projects by person</h2>
+        <p class="note">Each person's repositories, with their pull requests open now or closed in the last <span class="board-days">30</span> days. Select a person to see their table.</p>
+      </div>
+      <div class="row"><button type="button" id="proj-open">Expand all</button><button type="button" id="proj-close">Collapse all</button></div>
+    </div>
+    <div id="projects" class="projects"></div>
+  </section>
+
+  <details class="settings">
+    <summary>Settings</summary>
+    <p>This page reads public pull requests straight from the GitHub API in your browser. Without a token GitHub allows about 10 searches a minute, which is enough for normal use. A token is optional and only raises that limit. It is kept in this browser only and is sent to api.github.com and nowhere else.</p>
+    <div class="row">
+      <input type="password" id="token" placeholder="GitHub token (optional)" autocomplete="new-password" size="34">
+      <button type="button" id="save-token">Save token</button>
+      <button type="button" id="clear-token">Remove token</button>
+    </div>
+  </details>
+
+</div>
+<footer><div class="in"><span id="foot"></span><span><a href="https://embeddedos.org/">embeddedos.org</a><a href="https://github.com/embeddedos-org">GitHub</a><a href="/get-involved.html">Get involved</a></span></div></footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Settings you can change
+   ------------------------------------------------------------------ */
+const CONFIG = {
+  org: 'embeddedos-org',   // GitHub organisation to track (or use ?org=name in the URL)
+  staleDays: 3,            // an open pull request with no update for this many days is flagged
+  autoRefreshMinutes: 5,
+  showFirst: 4,            // open pull requests shown per person before "Show more"
+  boardDays: 30,           // closed pull requests from this many days are counted and listed
+  boardSize: 10            // how many people the leaderboard lists
+};
+
+const params = new URLSearchParams(location.search);
+const ORG = (params.get('org') || CONFIG.org).replace(/[^A-Za-z0-9-]/g, '');
+const DAY = 864e5;
+const PALETTE = ['--blue', '--violet', '--teal', '--pink', '--orange'];
+const $ = (id) => document.getElementById(id);
+const state = { items: [], merged: [], closed: [], names: {}, loadedAt: null, repo: '', sort: 'open', onlyOpen: true, hideBots: true, tsort: { key: 'last', dir: -1 }, expanded: new Set(), progress: '', openPeople: new Set() };
+
+/* ---------- small helpers ---------- */
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function link(href, text, cls) {
+  const a = el('a', cls, text);
+  a.href = href; a.target = '_blank'; a.rel = 'noopener';
+  return a;
+}
+function hash(s) { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
+function colorFor(s) { return 'var(' + PALETTE[hash(s) % PALETTE.length] + ')'; }
+function initials(s) { return String(s).split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join(''); }
+function days(n) { return n + (n === 1 ? ' day' : ' days'); }
+function daysSince(iso, now) { return Math.max(0, Math.floor((now - Date.parse(iso)) / DAY)); }
+function isBot(pr) { return pr.type === 'Bot' || /\[bot\]$/.test(pr.author); }
+
+/* ---------- GitHub API ---------- */
+function headers() {
+  const h = { Accept: 'application/vnd.github+json' };
+  const t = store.get('eos-pr-token');
+  if (t) h.Authorization = 'Bearer ' + t;
+  return h;
+}
+async function api(url) {
+  const res = await fetch(url, { headers: headers() });
+  if (!res.ok) {
+    const limited = res.status === 403 || res.status === 429;
+    const reset = Number(res.headers.get('x-ratelimit-reset')) * 1000;
+    const err = new Error(limited ? 'rate-limit' : 'http-' + res.status);
+    err.status = res.status;
+    err.reset = limited && reset ? new Date(reset) : null;
+    throw err;
+  }
+  return res.json();
+}
+function toPr(it) {
+  return {
+    repo: it.repository_url.split('/').pop(),
+    number: it.number,
+    title: it.title || '',
+    author: it.user ? it.user.login : 'ghost',
+    type: it.user ? it.user.type : 'User',
+    draft: !!it.draft,
+    created: it.created_at,
+    updated: it.updated_at,
+    mergedAt: it.pull_request ? it.pull_request.merged_at : null,
+    closedAt: it.closed_at || null,
+    url: it.html_url
+  };
+}
+// GitHub allows about 10 searches a minute without a token. When that runs out
+// mid-load, wait for the limit to lift and carry on instead of failing.
+async function patient(url) {
+  for (let attempt = 0; ; attempt++) {
+    try { return await api(url); }
+    catch (e) {
+      if (e.message !== 'rate-limit' || attempt >= 3) throw e;
+      const wait = Math.min(75000, Math.max(5000, e.reset ? e.reset.getTime() - Date.now() + 1500 : 61000));
+      $('status').textContent = 'GitHub\'s per-minute limit reached. Continuing in about ' + Math.ceil(wait / 1000) + ' seconds…';
+      await new Promise((r) => setTimeout(r, wait));
+      $('status').textContent = state.progress || 'Loading…';
+    }
+  }
+}
+// Closed pull requests are kept in this browser, so later loads only ask GitHub
+// for what closed since the last one.
+function cacheKey() { return 'eos-pr-closed-' + ORG; }
+function readClosedCache() {
+  try {
+    const c = JSON.parse(store.get(cacheKey()) || 'null');
+    if (c && c.days >= CONFIG.boardDays && Array.isArray(c.items) && !Number.isNaN(Date.parse(c.fetchedAt))) {
+      return { items: c.items, fetchedAt: new Date(c.fetchedAt) };
+    }
+  } catch (e) {}
+  return { items: [], fetchedAt: null };
+}
+function writeClosedCache(items, fetchedAt) {
+  store.set(cacheKey(), JSON.stringify({ days: CONFIG.boardDays, fetchedAt: fetchedAt.toISOString(), items }));
+}
+// Keep only what closed inside the window and has not been reopened since.
+function pruneClosed(list, openItems, now) {
+  const from = now - CONFIG.boardDays * DAY;
+  const openUrls = new Set(openItems.map((pr) => pr.url));
+  return list.filter((pr) => pr.closedAt && Date.parse(pr.closedAt) >= from && !openUrls.has(pr.url));
+}
+async function search(q) {
+  const out = [];
+  for (let page = 1; page <= 10; page++) {
+    const data = await patient('https://api.github.com/search/issues?q=' + encodeURIComponent(q) + '&per_page=100&page=' + page);
+    out.push(...data.items.map(toPr));
+    if (data.items.length < 100 || out.length >= data.total_count) break;
+  }
+  return out;
+}
+function startOfYesterday() {
+  const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 1);
+  return d;
+}
+async function loadNames(logins) {
+  // Profile names are cached for a week so they cost almost no API calls.
+  let cache = {};
+  try { cache = JSON.parse(store.get('eos-pr-names') || '{}'); } catch (e) {}
+  const now = Date.now();
+  const need = logins.filter((l) => !cache[l] || now - cache[l].at > 7 * DAY).slice(0, 25);
+  for (const login of need) {
+    try {
+      const u = await api('https://api.github.com/users/' + encodeURIComponent(login));
+      cache[login] = { name: u.name || '', at: now };
+    } catch (e) { break; } // out of quota: keep what we have and carry on
+  }
+  store.set('eos-pr-names', JSON.stringify(cache));
+  const names = {};
+  for (const l of Object.keys(cache)) names[l] = cache[l].name;
+  return names;
+}
+
+/* ---------- working out the view (no DOM here) ---------- */
+function buildView(st, now) {
+  const keep = (pr) => (!st.hideBots || !isBot(pr)) && (!st.repo || pr.repo === st.repo);
+  const open = st.items.filter(keep).map((pr) => Object.assign({}, pr, {
+    daysOpen: daysSince(pr.created, now), daysQuiet: daysSince(pr.updated, now)
+  }));
+  const merged = st.merged.filter(keep);
+  const byAuthor = new Map();
+  const slot = (a) => { if (!byAuthor.has(a)) byAuthor.set(a, { author: a, open: [], merged: [] }); return byAuthor.get(a); };
+  open.forEach((pr) => slot(pr.author).open.push(pr));
+  merged.forEach((pr) => slot(pr.author).merged.push(pr));
+  let people = [...byAuthor.values()].map((g) => {
+    g.open.sort((a, b) => b.daysOpen - a.daysOpen);
+    g.stale = g.open.filter((pr) => pr.daysQuiet >= CONFIG.staleDays).length;
+    g.oldest = g.open.length ? g.open[0].daysOpen : -1;
+    g.name = st.names[g.author] || '';
+    return g;
+  }).filter((g) => (st.onlyOpen ? g.open.length > 0 : true));
+  const label = (g) => (g.name || g.author).toLowerCase();
+  const order = {
+    open: (a, b) => b.open.length - a.open.length,
+    oldest: (a, b) => b.oldest - a.oldest,
+    quiet: (a, b) => b.stale - a.stale,
+    merged: (a, b) => b.merged.length - a.merged.length,
+    name: () => 0
+  }[st.sort] || (() => 0);
+  people.sort((a, b) => order(a, b) || label(a).localeCompare(label(b)));
+  const tally = new Map();
+  const row = (a) => { if (!tally.has(a)) tally.set(a, { author: a, open: 0, review: 0, closed: 0 }); return tally.get(a); };
+  open.forEach((pr) => { const r = row(pr.author); r.open++; if (!pr.draft) r.review++; });
+  (st.closed || []).filter(keep).forEach((pr) => { row(pr.author).closed++; });
+  const board = [...tally.values()].map((r) => Object.assign(r, { total: r.open + r.closed, name: st.names[r.author] || '' }))
+    .sort((a, b) => b.total - a.total || b.closed - a.closed || label(a).localeCompare(label(b)))
+    .slice(0, CONFIG.boardSize);
+  const act = new Map();
+  const arow = (a) => { if (!act.has(a)) act.set(a, { author: a, open: 0, review: 0, draft: 0, stale: 0, merged: 0, unmerged: 0, last: 0, prs: [] }); return act.get(a); };
+  open.forEach((pr) => {
+    const r = arow(pr.author);
+    r.open++; if (pr.draft) r.draft++; else r.review++;
+    if (pr.daysQuiet >= CONFIG.staleDays) r.stale++;
+    r.last = Math.max(r.last, Date.parse(pr.updated));
+    r.prs.push(Object.assign({}, pr, { status: pr.draft ? 'Draft' : 'Open', when: pr.updated }));
+  });
+  (st.closed || []).filter(keep).forEach((pr) => {
+    const r = arow(pr.author);
+    if (pr.mergedAt) r.merged++; else r.unmerged++;
+    const when = pr.closedAt || pr.updated;
+    r.last = Math.max(r.last, Date.parse(when));
+    r.prs.push(Object.assign({}, pr, { status: pr.mergedAt ? 'Merged' : 'Closed', when }));
+  });
+  const activity = [...act.values()].map((r) => {
+    r.name = st.names[r.author] || '';
+    r.prs.sort((a, b) => Date.parse(b.when) - Date.parse(a.when));
+    return r;
+  });
+  return {
+    people,
+    board,
+    activity,
+    totals: {
+      open: open.length,
+      people: new Set(open.map((pr) => pr.author)).size,
+      repos: new Set(open.map((pr) => pr.repo)).size,
+      stale: open.filter((pr) => pr.daysQuiet >= CONFIG.staleDays).length,
+      merged: merged.length
+    }
+  };
+}
+
+/* ---------- drawing ---------- */
+function prRow(pr, merged) {
+  const li = el('li');
+  const top = el('div');
+  const tag = link(pr.url, pr.repo + ' #' + pr.number, 'tag');
+  tag.style.setProperty('--t', colorFor(pr.repo));
+  top.append(tag, document.createTextNode(' ' + pr.title));
+  const meta = el('div', 'meta');
+  if (merged) {
+    meta.textContent = 'Merged ' + new Date(pr.mergedAt).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    li.style.setProperty('--edge', 'var(--ok)');
+  } else {
+    meta.append(document.createTextNode('Open ' + days(pr.daysOpen) + (pr.draft ? ' · draft' : '')));
+    if (pr.daysQuiet >= CONFIG.staleDays) {
+      meta.append(document.createTextNode(' · '), el('span', 'quiet', 'no update for ' + days(pr.daysQuiet)));
+      li.style.setProperty('--edge', 'var(--warn)');
+    } else li.style.setProperty('--edge', 'var(--blue)');
+  }
+  li.append(top, meta);
+  return li;
+}
+function chip(text, color) {
+  const c = el('span', 'chip', text);
+  if (color) c.style.setProperty('--c', color);
+  return c;
+}
+function card(g) {
+  const a = el('article', 'person');
+  a.style.setProperty('--p', colorFor(g.author));
+  const who = el('div', 'who');
+  who.append(el('span', 'av', initials(g.name || g.author)), el('span', 'name', g.name || g.author),
+    link('https://github.com/' + encodeURIComponent(g.author), '@' + g.author, 'handle'));
+  const chips = el('div', 'chips');
+  chips.append(chip(g.open.length + ' open'));
+  if (g.stale) chips.append(chip(g.stale + ' with no update for ' + CONFIG.staleDays + '+ days', 'var(--warn)'));
+  if (g.merged.length) chips.append(chip(g.merged.length + ' merged since yesterday', 'var(--ok)'));
+  a.append(who, chips);
+  if (g.open.length) {
+    const bar = el('div', 'bar');
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', (g.open.length - g.stale) + ' recently updated, ' + g.stale + ' with no recent update');
+    const fresh = el('span', 'fresh'); fresh.style.flexGrow = g.open.length - g.stale;
+    const quiet = el('span', 'quiet'); quiet.style.flexGrow = g.stale;
+    bar.append(fresh, quiet);
+    a.append(bar, el('div', 'subhead', 'Open, oldest first'));
+    const first = el('ul', 'prs');
+    first.append(...g.open.slice(0, CONFIG.showFirst).map((pr) => prRow(pr, false)));
+    a.append(first);
+    if (g.open.length > CONFIG.showFirst) {
+      const more = el('details', 'more');
+      more.append(el('summary', '', 'Show ' + (g.open.length - CONFIG.showFirst) + ' more'));
+      const rest = el('ul', 'prs');
+      rest.append(...g.open.slice(CONFIG.showFirst).map((pr) => prRow(pr, false)));
+      more.append(rest);
+      a.append(more);
+    }
+  }
+  if (g.merged.length) {
+    a.append(el('div', 'subhead', 'Merged since yesterday morning'));
+    const done = el('ul', 'prs');
+    done.append(...g.merged.map((pr) => prRow(pr, true)));
+    a.append(done);
+  }
+  return a;
+}
+function boardRow(r, i) {
+  const li = el('li');
+  const av = el('span', 'av', initials(r.name || r.author));
+  av.style.setProperty('--p', colorFor(r.author));
+  av.style.background = colorFor(r.author);
+  const body = el('div');
+  const counts = el('div', 'counts');
+  counts.append(chip(r.open + ' open'), chip(r.review + ' in review', 'var(--violet)'), chip(r.closed + ' closed', 'var(--ok)'));
+  body.append(link('https://github.com/' + encodeURIComponent(r.author), r.name || r.author, 'bname'), counts);
+  li.append(el('span', 'rank', String(i + 1)), av, body);
+  return li;
+}
+const STATUS_COLOR = { Open: 'var(--blue)', Draft: 'var(--muted)', Merged: 'var(--ok)', Closed: 'var(--bad)' };
+function ago(ms, now) {
+  const d = Math.max(0, Math.floor((now - ms) / DAY));
+  return d === 0 ? 'Today' : d === 1 ? 'Yesterday' : d + ' days ago';
+}
+function shortDate(iso) { return new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short' }); }
+function activityRows(rows, now) {
+  const { key, dir } = state.tsort;
+  const val = (r) => (key === 'name' ? (r.name || r.author).toLowerCase() : r[key]);
+  const sorted = rows.slice().sort((a, b) => {
+    const x = val(a), y = val(b);
+    const c = typeof x === 'string' ? x.localeCompare(y) : x - y;
+    return c * dir || (a.name || a.author).toLowerCase().localeCompare((b.name || b.author).toLowerCase());
+  });
+  const out = [];
+  for (const r of sorted) {
+    const tr = el('tr');
+    const who = el('td');
+    who.append(el('b', '', r.name || r.author), link('https://github.com/' + encodeURIComponent(r.author), '@' + r.author, 'handle'));
+    const num = (n, cls) => el('td', 'n' + (cls && n ? ' ' + cls : ''), String(n));
+    const last = el('td', '', ago(r.last, now));
+    last.title = new Date(r.last).toLocaleString();
+    const open = state.expanded.has(r.author);
+    const btn = el('button', 'show', (open ? 'Hide ' : 'Show ') + r.prs.length);
+    btn.type = 'button';
+    btn.setAttribute('aria-expanded', String(open));
+    btn.addEventListener('click', () => { if (open) state.expanded.delete(r.author); else state.expanded.add(r.author); render(); });
+    const act = el('td'); act.append(btn);
+    tr.append(who, num(r.open), num(r.review), num(r.draft), num(r.stale, 'warn'), num(r.merged, 'ok'), num(r.unmerged), last, act);
+    out.push(tr);
+    if (open) {
+      const dtr = el('tr', 'detail');
+      const td = el('td'); td.colSpan = 9;
+      const wrap = el('div', 'inner');
+      const t = el('table');
+      const head = el('tr');
+      ['Pull request', 'Title', 'Status', 'Opened', 'Last activity'].forEach((h) => head.append(el('th', '', h)));
+      t.append(head);
+      for (const pr of r.prs) {
+        const row = el('tr');
+        const a = el('td');
+        const tag = link(pr.url, pr.repo + ' #' + pr.number, 'tag');
+        tag.style.setProperty('--t', colorFor(pr.repo));
+        a.append(tag);
+        const st = el('td'); st.append(chip(pr.status, STATUS_COLOR[pr.status]));
+        row.append(a, el('td', '', pr.title), st, el('td', '', shortDate(pr.created)), el('td', '', shortDate(pr.when)));
+        t.append(row);
+      }
+      wrap.append(t); td.append(wrap); dtr.append(td); out.push(dtr);
+    }
+  }
+  return out;
+}
+// One block per person: their repositories as tags, and inside, a table of
+// their pull requests grouped by repository.
+function projectBlock(r) {
+  const groups = new Map();
+  for (const pr of r.prs) { if (!groups.has(pr.repo)) groups.set(pr.repo, []); groups.get(pr.repo).push(pr); }
+  const repos = [...groups.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const d = el('details', 'pp');
+  d.style.setProperty('--p', colorFor(r.author));
+  d.open = state.openPeople.has(r.author);
+  d.addEventListener('toggle', () => { if (d.open) state.openPeople.add(r.author); else state.openPeople.delete(r.author); });
+  const sum = el('summary');
+  sum.append(el('span', 'pname', r.name || r.author),
+    el('span', 'pcount', repos.length + (repos.length === 1 ? ' project' : ' projects') + ' · ' + r.prs.length + (r.prs.length === 1 ? ' pull request' : ' pull requests')));
+  const tags = el('span', 'tags');
+  for (const [repo, prs] of repos) { const t = el('span', 'tag', repo + ' ' + prs.length); t.style.setProperty('--t', colorFor(repo)); tags.append(t); }
+  sum.append(tags);
+  const wrap = el('div', 'inner');
+  const table = el('table');
+  const thead = el('thead'); const hr = el('tr');
+  ['Pull request', 'Title', 'Status', 'Opened', 'Last activity'].forEach((h) => hr.append(el('th', '', h)));
+  thead.append(hr);
+  const tbody = el('tbody');
+  for (const [repo, prs] of repos) {
+    const count = (st) => prs.filter((pr) => pr.status === st).length;
+    const parts = [['Open', 'open'], ['Draft', 'draft'], ['Merged', 'merged'], ['Closed', 'closed, not merged']]
+      .map(([st, word]) => [count(st), word]).filter(([n]) => n > 0).map(([n, word]) => n + ' ' + word);
+    const pr0 = el('tr', 'proj'); pr0.style.setProperty('--t', colorFor(repo));
+    const td = el('td'); td.colSpan = 5;
+    td.append(link('https://github.com/' + ORG + '/' + encodeURIComponent(repo), repo), el('span', 'sum', parts.join(' · ')));
+    pr0.append(td); tbody.append(pr0);
+    for (const pr of prs) {
+      const row = el('tr');
+      const a = el('td'); a.append(link(pr.url, '#' + pr.number));
+      const stc = el('td'); stc.append(chip(pr.status, STATUS_COLOR[pr.status]));
+      row.append(a, el('td', '', pr.title), stc, el('td', '', shortDate(pr.created)), el('td', '', shortDate(pr.when)));
+      tbody.append(row);
+    }
+  }
+  table.append(thead, tbody); wrap.append(table); d.append(sum, wrap);
+  return d;
+}
+function render() {
+  if (!state.loadedAt) return;
+  const view = buildView(state, Date.now());
+  const t = view.totals;
+  $('t-open').textContent = t.open.toLocaleString();
+  $('t-people').textContent = t.people.toLocaleString();
+  $('t-stale').textContent = t.stale.toLocaleString();
+  $('t-merged').textContent = t.merged.toLocaleString();
+  const lead = $('lead');
+  lead.replaceChildren(
+    el('b', '', t.open.toLocaleString()), document.createTextNode(' pull requests are open across '),
+    el('b', '', String(t.repos)), document.createTextNode(' repositories from '),
+    el('b', '', String(t.people)), document.createTextNode(' people, and '),
+    el('b', '', t.stale.toLocaleString()), document.createTextNode(' of them have had no update for ' + CONFIG.staleDays + ' days or more.'));
+  lead.hidden = false;
+  const board = $('board');
+  if (!view.board.length) board.replaceChildren(el('li', 'empty', 'No pull requests yet.'));
+  else board.replaceChildren(...view.board.map(boardRow));
+  const body = $('activity-body');
+  if (!view.activity.length) { const tr = el('tr'); const td = el('td', 'empty', 'No pull requests match these filters.'); td.colSpan = 9; tr.append(td); body.replaceChildren(tr); }
+  else body.replaceChildren(...activityRows(view.activity, Date.now()));
+  document.querySelectorAll('table.act th button[data-sort]').forEach((b) => {
+    if (b.dataset.sort === state.tsort.key) b.setAttribute('aria-sort-dir', state.tsort.dir > 0 ? '▲' : '▼'); else b.removeAttribute('aria-sort-dir');
+  });
+  const proj = $('projects');
+  const byWork = view.activity.slice().sort((a, b) => b.prs.length - a.prs.length || (a.name || a.author).toLowerCase().localeCompare((b.name || b.author).toLowerCase()));
+  if (!byWork.length) proj.replaceChildren(el('p', 'empty', 'No pull requests match these filters.'));
+  else proj.replaceChildren(...byWork.map(projectBlock));
+  const box = $('people');
+  if (!view.people.length) box.replaceChildren(el('p', 'empty', 'Nobody matches these filters.'));
+  else box.replaceChildren(...view.people.map(card));
+}
+function fillRepos() {
+  const sel = $('repo');
+  const repos = [...new Set(state.items.concat(state.closed).map((pr) => pr.repo))].sort((a, b) => a.localeCompare(b));
+  sel.replaceChildren(new Option('All repositories', ''), ...repos.map((r) => new Option(r, r)));
+  if (!repos.includes(state.repo)) state.repo = '';
+  sel.value = state.repo;
+}
+function showNotice(text, bad) {
+  const n = $('notice');
+  n.textContent = text; n.className = 'notice' + (bad ? ' bad' : ''); n.hidden = !text;
+}
+
+/* ---------- loading ---------- */
+let loading = false;
+async function load() {
+  if (loading) return;
+  loading = true;
+  $('refresh').disabled = true;
+  $('status').textContent = 'Loading pull requests from GitHub…';
+  try {
+    const yesterday = startOfYesterday().getTime();
+    const mergedRecently = (pr) => pr.mergedAt && Date.parse(pr.mergedAt) >= yesterday;
+    state.progress = 'Loading open pull requests from GitHub…';
+    const items = await search('org:' + ORG + ' is:pr is:open');
+    // Show the open work straight away, with whatever history this browser already holds.
+    const cached = readClosedCache();
+    state.items = items; state.loadedAt = new Date();
+    state.closed = pruneClosed(cached.items, items, Date.now());
+    state.merged = state.closed.filter(mergedRecently);
+    fillRepos(); render();
+    state.progress = 'Loading pull requests closed in the last ' + CONFIG.boardDays + ' days…';
+    $('status').textContent = state.progress;
+    // One search covers the closed counts and "merged since yesterday". With a
+    // cache it only asks for what closed since the last load, an hour's overlap included.
+    const windowStart = new Date(Date.now() - CONFIG.boardDays * DAY);
+    const from = cached.fetchedAt && cached.fetchedAt > windowStart ? new Date(cached.fetchedAt.getTime() - 3600e3) : windowStart;
+    const fetchedAt = new Date();
+    const fresh = await search('org:' + ORG + ' is:pr is:closed closed:>=' + from.toISOString().slice(0, 19) + 'Z');
+    const byUrl = new Map(cached.items.map((pr) => [pr.url, pr]));
+    fresh.forEach((pr) => byUrl.set(pr.url, pr));
+    const closed = pruneClosed([...byUrl.values()], items, Date.now());
+    writeClosedCache(closed, fetchedAt);
+    const merged = closed.filter(mergedRecently);
+    state.closed = closed; state.merged = merged; state.loadedAt = new Date();
+    fillRepos(); showNotice('');
+    render();
+    $('status').textContent = 'Updated ' + state.loadedAt.toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' · public repositories of ' + ORG;
+    const people = [...new Set(items.concat(closed).filter((pr) => !isBot(pr)).map((pr) => pr.author))];
+    state.names = await loadNames(people);
+    render();
+  } catch (e) {
+    const kept = state.loadedAt ? ' Showing the last data loaded at ' + state.loadedAt.toLocaleTimeString() + '.' : '';
+    if (e.message === 'rate-limit') {
+      showNotice('GitHub has paused requests from this network for now' + (e.reset ? ' until about ' + e.reset.toLocaleTimeString() : '') + '. Wait a minute and press Refresh, or add a token under Settings.' + kept, false);
+    } else if (e.status === 401) {
+      showNotice('GitHub rejected the saved token. Remove it under Settings or save a new one.' + kept, true);
+    } else if (e.status === 422) {
+      showNotice('GitHub could not find the organisation "' + ORG + '". Check the name in CONFIG.org.' + kept, true);
+    } else {
+      showNotice('Could not reach GitHub (' + e.message + '). Check your connection and press Refresh.' + kept, true);
+    }
+    $('status').textContent = state.loadedAt ? 'Last updated ' + state.loadedAt.toLocaleTimeString() : 'Not loaded';
+  } finally {
+    loading = false;
+    $('refresh').disabled = false;
+  }
+}
+
+/* ---------- wiring ---------- */
+if (typeof document !== 'undefined' && $('refresh')) {
+  const brand = ORG === CONFIG.org ? 'EmbeddedOS' : ORG;
+  $('title').textContent = 'Pull request status';
+  document.title = brand + ' · PR status';
+  $('eyebrow').textContent = 'github.com/' + ORG;
+  $('org-link').href = 'https://github.com/' + ORG;
+  document.querySelectorAll('.stale-days').forEach((s) => { s.textContent = CONFIG.staleDays; });
+  document.querySelectorAll('.board-days').forEach((s) => { s.textContent = CONFIG.boardDays; });
+  $('foot').textContent = 'Reads public pull requests of ' + ORG + ' from api.github.com each time it loads. Days are counted from now.';
+  $('refresh').addEventListener('click', load);
+  $('proj-open').addEventListener('click', () => { document.querySelectorAll('#projects details').forEach((d) => { d.open = true; }); });
+  $('proj-close').addEventListener('click', () => { document.querySelectorAll('#projects details').forEach((d) => { d.open = false; }); });
+  document.querySelectorAll('table.act th button[data-sort]').forEach((b) => b.addEventListener('click', () => {
+    const key = b.dataset.sort;
+    state.tsort = { key, dir: state.tsort.key === key ? -state.tsort.dir : (key === 'name' ? 1 : -1) };
+    render();
+  }));
+  $('repo').addEventListener('change', (e) => { state.repo = e.target.value; render(); });
+  $('sort').addEventListener('change', (e) => { state.sort = e.target.value; render(); });
+  $('only-open').addEventListener('change', (e) => { state.onlyOpen = e.target.checked; render(); });
+  $('hide-bots').addEventListener('change', (e) => { state.hideBots = e.target.checked; render(); });
+  let timer = null;
+  $('auto').checked = store.get('eos-pr-auto') === '1';
+  const setAuto = () => {
+    clearInterval(timer);
+    if ($('auto').checked) timer = setInterval(load, CONFIG.autoRefreshMinutes * 60000);
+    store.set('eos-pr-auto', $('auto').checked ? '1' : '0');
+  };
+  $('auto').addEventListener('change', setAuto);
+  setAuto();
+  $('save-token').addEventListener('click', () => { const v = $('token').value.trim(); if (v) { store.set('eos-pr-token', v); $('token').value = ''; load(); } });
+  $('clear-token').addEventListener('click', () => { store.del('eos-pr-token'); $('token').value = ''; load(); });
+  if (store.get('eos-pr-token')) $('token').placeholder = 'A token is saved in this browser';
+  load();
+}
+if (typeof module !== 'undefined') module.exports = { buildView, toPr, CONFIG, isBot, initials, pruneClosed, activityRows };
+</script>
+</body>
+</html>
